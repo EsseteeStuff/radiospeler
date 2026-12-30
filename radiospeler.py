@@ -242,6 +242,20 @@ window, .main-window {
 .stop-button:hover, .icon-button:hover {
     background: #2d4156;
 }
+.minimize-button {
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 17px;
+    background: #1e2d3a;
+    color: #d7e6f2;
+    border: 1px solid #34495b;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+.minimize-button:hover {
+    background: #2b4256;
+}
 .status-label {
     color: #9bb0c1;
     font-size: 12px;
@@ -528,6 +542,12 @@ class RadioPlayerWindow(Gtk.Window):
         header.pack_end(self.clock_label, False, False, 8)
         self._tick_clock()
         GLib.timeout_add_seconds(30, self._tick_clock)
+
+        self.minimize_btn = Gtk.Button(label="—")
+        self.minimize_btn.get_style_context().add_class("minimize-button")
+        self.minimize_btn.set_tooltip_text("Minimaliseer naar de taakbalk (Ctrl+M)")
+        self.minimize_btn.connect("clicked", self.on_minimize)
+        header.pack_end(self.minimize_btn, False, False, 0)
 
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         paned.set_position(340)
@@ -1108,6 +1128,18 @@ class RadioPlayerWindow(Gtk.Window):
         if isinstance(focus, Gtk.Entry) and key in ("space", "BackSpace"):
             return False
 
+        if ctrl:
+            if key in ("f", "F"):
+                self.search_entry.grab_focus()
+                return True
+            if key in ("m", "M"):
+                self.on_minimize(None)
+                return True
+            if key in ("q", "Q"):
+                self.quit_app()
+                return True
+            return False
+
         if key == "space":
             self.on_play_pause(None)
             return True
@@ -1115,17 +1147,10 @@ class RadioPlayerWindow(Gtk.Window):
             self.on_next_station(None)
             return True
         if key in ("p", "P", "Prior"):
-            # avoid conflict when typing in search; already guarded above
             self.on_prev_station(None)
             return True
         if key in ("m", "M"):
             self._toggle_mute()
-            return True
-        if ctrl and key in ("f", "F"):
-            self.search_entry.grab_focus()
-            return True
-        if ctrl and key in ("q", "Q"):
-            self.quit_app()
             return True
         if key == "Escape":
             if self.search_entry.get_text():
@@ -1302,6 +1327,9 @@ class RadioPlayerWindow(Gtk.Window):
         dialog.format_secondary_text(message)
         dialog.run()
         dialog.destroy()
+
+    def on_minimize(self, _button):
+        self.iconify()
 
     def toggle_window_visibility(self):
         if self.get_visible():

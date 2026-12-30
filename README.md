@@ -28,6 +28,7 @@ Een mooie, eenvoudige GUI-radiospeler voor Linux, gemaakt met **Python + GTK3 + 
 | `P` | Vorige zender |
 | `M` | Geluid aan/uit (mute) |
 | `Ctrl+F` | Focus op zoekveld |
+| `Ctrl+M` | Minimaliseer naar de taakbalk (ook met de `—`-knop rechtsboven) |
 | `Esc` | Zoekveld leegmaken |
 | `Ctrl+Q` | Afsluiten |
 
