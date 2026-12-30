@@ -4,9 +4,10 @@ Een mooie, eenvoudige GUI-radiospeler voor Linux, gemaakt met **Python + GTK3 + 
 
 ## Functies
 
-- Vooraf ingestelde radiozenders uit **Nederland, België, Verenigd Koninkrijk, Frankrijk, VS en internationaal**
-- **14 Belgische zenders** (o.a. Radio 1 BE, Studio Brussel, MNM, Klara, Radio 2-regionale zenders, Qmusic BE, JOE FM BE, Nostalgie Whatafeeling, Classic 21, La Première, Musiq'3)
-- Zoeken/filteren op naam, genre of land
+- **Uitsluitend Nederlandstalige zenders** uit **Nederland (NL)** en **Nederlandstalig België / Vlaanderen (BE)**:
+  - **Nederland (18):** NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Radio 4, NPO Radio 5, FunX, Radio 538, Qmusic, Sky Radio, Radio Veronica, Radio 10, SLAM!, 100% NL, JOE, KINK, Sublime, Arrow Classic Rock, BNR Nieuwsradio
+  - **Vlaanderen / Nederlandstalig België (11):** Radio 1 (BE), Studio Brussel, MNM, Klara, Radio 2 Oost-Vlaanderen, Radio 2 West-Vlaanderen, Radio 2 Antwerpen, Radio 2 Limburg, Qmusic BE, JOE FM BE, Nostalgie Whatafeeling
+- Zoeken/filteren op naam, genre of land (typ `NL` of `BE`)
 - **Favorieten** (★ per zender) en filter “Alle / ★ Favorieten”
 - Afspelen / pauzeren / stoppen, vorige/volgende zender
 - Volumeregeling + mute-toggle (volume wordt onthouden)
@@ -30,9 +31,10 @@ Een mooie, eenvoudige GUI-radiospeler voor Linux, gemaakt met **Python + GTK3 + 
 | `Esc` | Zoekveld leegmaken |
 | `Ctrl+Q` | Afsluiten |
 
-## Belgische zenders zoeken
+## Zoeken op land
 
-Typ in het zoekveld bijvoorbeeld `BE` of `België`-landcode (`BE`), een zendergenre (zoals `klassiek` of `pop`) of een zendergebruikernaam zoals `Studio Brussel`.
+- Typ **`BE`** in het zoekveld om alleen Nederlandstalige Belgische (Vlaamse) zenders te zien.
+- Typ **`NL`** om alleen Nederlandse zenders te zien.
 
 ## Vereisten
 
@@ -71,7 +73,7 @@ Instellingen, favorieten en zelf toegevoegde zenders worden opgeslagen in:
 ~/.config/radiospeler/config.json
 ```
 
-Een oude `~/.config/radiospeler/stations.json` wordt bij het opstarten automatisch gemigreerd. Nieuwe standaardzenders (zoals de Belgische zenders) worden automatisch toegevoegd aan bestaande configuraties zonder duplicaten.
+Een oude `~/.config/radiospeler/stations.json` wordt bij het opstarten automatisch gemigreerd. Nieuw toegevoegde standaardzenders worden automatisch aan bestaande configuraties toegevoegd zonder duplicaten. De eerder meegeleverde niet-Nederlandstalige standaardzenders (UK/FR/US/INT en Franstalige RTBF-zenders) worden automatisch verwijderd uit bestaande configuraties; zelf toegevoegde zenders blijven ongemoeid.
 
 ## Opmerkingen
 

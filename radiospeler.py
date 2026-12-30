@@ -57,14 +57,7 @@ DEFAULT_STATIONS = [
     {"name": "Sublime", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3", "genre": "Soul & funk", "country": "NL"},
     {"name": "Arrow Classic Rock", "url": "https://stream.player.arrow.nl/arrow", "genre": "Classic rock", "country": "NL"},
     {"name": "BNR Nieuwsradio", "url": "https://stream.bnr.nl/bnr_mp3_128_20", "genre": "Zakelijk nieuws", "country": "NL"},
-    {"name": "BBC Radio 1", "url": "http://stream.live.vc.bbcmedia.co.uk/bbc_radio_one", "genre": "Pop & new music", "country": "UK"},
-    {"name": "BBC Radio 2", "url": "http://stream.live.vc.bbcmedia.co.uk/bbc_radio_two", "genre": "Pop & culture", "country": "UK"},
-    {"name": "France Inter", "url": "https://icecast.radiofrance.fr/franceinter-midfi.mp3", "genre": "Talk & culture", "country": "FR"},
-    {"name": "FIP", "url": "https://icecast.radiofrance.fr/fip-midfi.mp3", "genre": "Eclectisch", "country": "FR"},
-    {"name": "KEXP 90.3", "url": "https://kexp-mp3-128.streamguys1.com/kexp128.mp3", "genre": "Eclectic", "country": "US"},
-    {"name": "Nightride FM", "url": "https://stream.nightride.fm/nightride.m4a", "genre": "Synthwave", "country": "INT"},
-    {"name": "SomaFM Groove Salad", "url": "https://ice1.somafm.com/groovesalad-128-mp3", "genre": "Ambient / chill", "country": "INT"},
-    # Belgische zenders (BE)
+    # Nederlandstalige Belgische zenders (Vlaams)
     {"name": "Radio 1 (BE)", "url": "https://icecast.vrtcdn.be/radio1-high.mp3", "genre": "Nieuws & cultuur", "country": "BE"},
     {"name": "Studio Brussel", "url": "https://icecast.vrtcdn.be/stubru-high.mp3", "genre": "Alternative & pop", "country": "BE"},
     {"name": "MNM", "url": "https://icecast.vrtcdn.be/mnm-high.mp3", "genre": "Pop & hits", "country": "BE"},
@@ -76,10 +69,22 @@ DEFAULT_STATIONS = [
     {"name": "Qmusic BE", "url": "https://icecast-qmusicbe-cdp.triple-it.nl/qmusic.mp3", "genre": "Pop", "country": "BE"},
     {"name": "JOE FM BE", "url": "https://icecast-qmusicbe-cdp.triple-it.nl/joe.mp3", "genre": "Guilty pleasures", "country": "BE"},
     {"name": "Nostalgie Whatafeeling", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOSTALGIEWHATAFEELING.mp3", "genre": "Retro & hits", "country": "BE"},
-    {"name": "Classic 21 (RTBF)", "url": "https://radios.rtbf.be/classic21-128.mp3", "genre": "Rock & classics", "country": "BE"},
-    {"name": "La Première (RTBF)", "url": "https://radios.rtbf.be/laprem1ere-128.mp3", "genre": "Nieuws & cultuur", "country": "BE"},
-    {"name": "Musiq'3 (RTBF)", "url": "https://radios.rtbf.be/musiq3-128.mp3", "genre": "Klassiek & jazz", "country": "BE"},
 ]
+
+# Vroeger standaard ingestelde niet-Nederlandstalige zenders die verwijderd zijn.
+# Worden bij het opstarten ook uit bestaande config.json verwijderd.
+REMOVED_DEFAULT_URLS = {
+    "http://stream.live.vc.bbcmedia.co.uk/bbc_radio_one",
+    "http://stream.live.vc.bbcmedia.co.uk/bbc_radio_two",
+    "https://icecast.radiofrance.fr/franceinter-midfi.mp3",
+    "https://icecast.radiofrance.fr/fip-midfi.mp3",
+    "https://kexp-mp3-128.streamguys1.com/kexp128.mp3",
+    "https://stream.nightride.fm/nightride.m4a",
+    "https://ice1.somafm.com/groovesalad-128-mp3",
+    "https://radios.rtbf.be/classic21-128.mp3",
+    "https://radios.rtbf.be/laprem1ere-128.mp3",
+    "https://radios.rtbf.be/musiq3-128.mp3",
+}
 
 CSS = """
 window, .main-window {
@@ -353,6 +358,11 @@ class ConfigStore:
             except Exception:
                 pass
 
+        # Verwijder eerder verwijderde niet-Nederlandstalige standaardzenders uit bestaande configs
+        self.data["stations"] = [
+            s for s in self.data["stations"] if s.get("url") not in REMOVED_DEFAULT_URLS
+        ]
+
         # Voeg nieuwe standaardzenders toe aan bestaande gebruikersconfiguraties (zonder duplicaten)
         existing_urls = {s.get("url") for s in self.data["stations"]}
         existing_names = {s.get("name") for s in self.data["stations"]}
@@ -362,7 +372,10 @@ class ConfigStore:
                 existing_urls.add(default["url"])
                 existing_names.add(default["name"])
 
-        # Ensure favorites only reference existing? keep as-is; harmless.
+        # Ruim favorieten op die naar niet-bestaande zenders verwijzen
+        valid_keys = {station_key(s) for s in self.data["stations"]}
+        self.data["favorites"] = [k for k in self.data.get("favorites", []) if k in valid_keys]
+
         self.save()
         return self
 
