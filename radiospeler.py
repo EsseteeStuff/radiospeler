@@ -64,6 +64,21 @@ DEFAULT_STATIONS = [
     {"name": "KEXP 90.3", "url": "https://kexp-mp3-128.streamguys1.com/kexp128.mp3", "genre": "Eclectic", "country": "US"},
     {"name": "Nightride FM", "url": "https://stream.nightride.fm/nightride.m4a", "genre": "Synthwave", "country": "INT"},
     {"name": "SomaFM Groove Salad", "url": "https://ice1.somafm.com/groovesalad-128-mp3", "genre": "Ambient / chill", "country": "INT"},
+    # Belgische zenders (BE)
+    {"name": "Radio 1 (BE)", "url": "https://icecast.vrtcdn.be/radio1-high.mp3", "genre": "Nieuws & cultuur", "country": "BE"},
+    {"name": "Studio Brussel", "url": "https://icecast.vrtcdn.be/stubru-high.mp3", "genre": "Alternative & pop", "country": "BE"},
+    {"name": "MNM", "url": "https://icecast.vrtcdn.be/mnm-high.mp3", "genre": "Pop & hits", "country": "BE"},
+    {"name": "Klara", "url": "https://icecast.vrtcdn.be/klara-high.mp3", "genre": "Klassiek", "country": "BE"},
+    {"name": "Radio 2 Oost-Vlaanderen", "url": "https://icecast.vrtcdn.be/ra2ovl-high.mp3", "genre": "Pop & regionaal", "country": "BE"},
+    {"name": "Radio 2 West-Vlaanderen", "url": "https://icecast.vrtcdn.be/ra2wvl-high.mp3", "genre": "Pop & regionaal", "country": "BE"},
+    {"name": "Radio 2 Antwerpen", "url": "https://icecast.vrtcdn.be/ra2ant-high.mp3", "genre": "Pop & regionaal", "country": "BE"},
+    {"name": "Radio 2 Limburg", "url": "https://icecast.vrtcdn.be/ra2lim-high.mp3", "genre": "Pop & regionaal", "country": "BE"},
+    {"name": "Qmusic BE", "url": "https://icecast-qmusicbe-cdp.triple-it.nl/qmusic.mp3", "genre": "Pop", "country": "BE"},
+    {"name": "JOE FM BE", "url": "https://icecast-qmusicbe-cdp.triple-it.nl/joe.mp3", "genre": "Guilty pleasures", "country": "BE"},
+    {"name": "Nostalgie Whatafeeling", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOSTALGIEWHATAFEELING.mp3", "genre": "Retro & hits", "country": "BE"},
+    {"name": "Classic 21 (RTBF)", "url": "https://radios.rtbf.be/classic21-128.mp3", "genre": "Rock & classics", "country": "BE"},
+    {"name": "La Première (RTBF)", "url": "https://radios.rtbf.be/laprem1ere-128.mp3", "genre": "Nieuws & cultuur", "country": "BE"},
+    {"name": "Musiq'3 (RTBF)", "url": "https://radios.rtbf.be/musiq3-128.mp3", "genre": "Klassiek & jazz", "country": "BE"},
 ]
 
 CSS = """
@@ -337,6 +352,15 @@ class ConfigStore:
                     self.data["show_favorites_only"] = bool(raw.get("show_favorites_only", False))
             except Exception:
                 pass
+
+        # Voeg nieuwe standaardzenders toe aan bestaande gebruikersconfiguraties (zonder duplicaten)
+        existing_urls = {s.get("url") for s in self.data["stations"]}
+        existing_names = {s.get("name") for s in self.data["stations"]}
+        for default in DEFAULT_STATIONS:
+            if default["url"] not in existing_urls and default["name"] not in existing_names:
+                self.data["stations"].append(dict(default))
+                existing_urls.add(default["url"])
+                existing_names.add(default["name"])
 
         # Ensure favorites only reference existing? keep as-is; harmless.
         self.save()
