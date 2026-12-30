@@ -20,8 +20,7 @@ APP_INDICATOR = None
 for _name, _ver in (("AyatanaAppIndicator3", "0.1"), ("AppIndicator3", "0.1")):
     try:
         gi.require_version(_name, _ver)
-        APP_INDICATOR = __import__(f"gi.repository.{_name}", fromlist=[_name])
-        APP_INDICATOR = getattr(APP_INDICATOR, _name)
+        APP_INDICATOR = __import__(f"gi.repository.{_name}", fromlist=["Indicator"])
         break
     except Exception:
         APP_INDICATOR = None
@@ -34,6 +33,7 @@ except Exception:
 
 APP_NAME = "Radiospeler"
 APP_ID = "radiospeler"
+APP_DIR = Path(__file__).resolve().parent
 CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "radiospeler"
 CONFIG_FILE = CONFIG_DIR / "config.json"
 LEGACY_STATIONS_FILE = CONFIG_DIR / "stations.json"
@@ -545,9 +545,12 @@ class RadioPlayerWindow(Gtk.Window):
 
         self.minimize_btn = Gtk.Button(label="—")
         self.minimize_btn.get_style_context().add_class("minimize-button")
-        self.minimize_btn.set_tooltip_text("Minimaliseer naar de taakbalk (Ctrl+M)")
+        self.minimize_btn.set_tooltip_text("Minimaliseer naar het systeemvak / tray (Ctrl+M)")
         self.minimize_btn.connect("clicked", self.on_minimize)
         header.pack_end(self.minimize_btn, False, False, 0)
+
+        self._iconified = False
+        self.connect("window-state-event", self._on_window_state)
 
         paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         paned.set_position(340)
@@ -746,24 +749,32 @@ class RadioPlayerWindow(Gtk.Window):
 
     def _setup_indicator(self):
         self.indicator = None
+        self._show_menu_item = None
         if not APP_INDICATOR:
             return
         try:
-            # Use a generic icon name that usually exists.
+            icon_path = APP_DIR / "radiospeler.svg"
+            icon_name = "radiospeler" if icon_path.exists() else "audio-x-generic"
             self.indicator = APP_INDICATOR.Indicator.new(
-                APP_ID, "audio-x-generic-symbolic", APP_INDICATOR.IndicatorCategory.APPLICATION_STATUS
+                APP_ID, icon_name, APP_INDICATOR.IndicatorCategory.APPLICATION_STATUS
             )
-            # Some desktops need attention icon too
             try:
-                self.indicator.set_attention_icon("media-playback-start-symbolic")
+                self.indicator.set_icon_theme_path(str(APP_DIR))
+                self.indicator.set_icon_full(icon_name, APP_NAME)
             except Exception:
-                pass
+                self.indicator.set_icon_full("audio-x-generic", APP_NAME)
             self.indicator.set_status(APP_INDICATOR.IndicatorStatus.ACTIVE)
             menu = Gtk.Menu()
 
-            item_show = Gtk.MenuItem(label="Toon/verberg venster")
-            item_show.connect("activate", lambda *_: self.toggle_window_visibility())
-            menu.append(item_show)
+            self._show_menu_item = Gtk.MenuItem(label="Minimaliseren naar systeemvak")
+            self._show_menu_item.connect("activate", lambda *_: self.toggle_window_visibility())
+            menu.append(self._show_menu_item)
+
+            # Linker/middle-click op het tray-icoon activeert direct het tonen/verbergen van het venster
+            try:
+                self.indicator.set_secondary_activate_target(self._show_menu_item)
+            except Exception:
+                pass
 
             item_play = Gtk.MenuItem(label="Afspelen/pauzeren")
             item_play.connect("activate", lambda *_: self.on_play_pause(None))
@@ -781,8 +792,21 @@ class RadioPlayerWindow(Gtk.Window):
 
             menu.show_all()
             self.indicator.set_menu(menu)
+
+            self.connect("notify::visible", self._on_window_visibility_changed)
+            self._update_tray_menu_label()
         except Exception:
             self.indicator = None
+
+    def _update_tray_menu_label(self):
+        if self._show_menu_item is not None:
+            if self.get_visible() and not self._iconified:
+                self._show_menu_item.set_label("Minimaliseren naar systeemvak")
+            else:
+                self._show_menu_item.set_label("Venster tonen")
+
+    def _on_window_visibility_changed(self, *_args):
+        self._update_tray_menu_label()
 
     def _notify(self, title, body):
         if not Notify:
@@ -1329,12 +1353,32 @@ class RadioPlayerWindow(Gtk.Window):
         dialog.destroy()
 
     def on_minimize(self, _button):
-        self.iconify()
+        """Minimaliseer naar het systeemvak (tray) zodat het venster niet op de taakbalk staat."""
+        if self.indicator is not None:
+            self.hide()
+            self._set_status("Gemminimaliseerd naar systeemvak (radio speelt verder)")
+            if not getattr(self, "_tray_hint_shown", False):
+                self._tray_hint_shown = True
+                self._notify(
+                    "Radiospeler in het systeemvak",
+                    "De radio speelt gewoon verder. Klik op het tray-icoon om het venster weer te tonen.",
+                )
+        else:
+            # Fallback als er geen systeemvak-ondersteuning is
+            self.iconify()
+
+    def _on_window_state(self, _widget, event):
+        self._iconified = bool(event.new_window_state & Gdk.WindowState.ICONIFIED)
+        return False
 
     def toggle_window_visibility(self):
-        if self.get_visible():
-            self.hide()
+        if self.get_visible() and not self._iconified:
+            if self.indicator is not None:
+                self.hide()
+            else:
+                self.iconify()
         else:
+            self.deiconify()
             self.show_all()
             self.present()
 
@@ -1356,6 +1400,8 @@ def build_desktop_file():
     desktop_dir.mkdir(parents=True, exist_ok=True)
     desktop_file = desktop_dir / "radiospeler.desktop"
     exec_path = str(Path(__file__).resolve())
+    icon_path = APP_DIR / "radiospeler.svg"
+    icon_value = str(icon_path) if icon_path.exists() else "audio-x-generic"
     content = f"""[Desktop Entry]
 Type=Application
 Name=Radiospeler
@@ -1364,7 +1410,7 @@ Exec=python3 {exec_path}
 Terminal=false
 Categories=AudioVideo;Audio;Player;
 Keywords=radio;music;stream;audio;
-Icon=audio-x-generic
+Icon={icon_value}
 """
     desktop_file.write_text(content, encoding="utf-8")
     return desktop_file
@@ -1383,12 +1429,12 @@ def main():
     win.connect("destroy", lambda *_: win.quit_app())
     win.connect("delete-event", lambda *_: (win.quit_app(), True)[1])
 
-    # Optional: start minimized
-    if "--minimized" not in sys.argv:
+    # Optional: start geminimaliseerd (naar systeemvak als tray beschikbaar is)
+    if "--minimized" not in sys.argv or win.indicator is None:
         win.show_all()
     else:
-        # Keep window hidden but running (useful with tray)
-        win.realize()
+        # Start verborgen in het systeemvak
+        win.hide()
 
     # Ctrl+C in terminal
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: (win.quit_app(), True)[1])

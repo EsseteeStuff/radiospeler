@@ -28,9 +28,17 @@ Een mooie, eenvoudige GUI-radiospeler voor Linux, gemaakt met **Python + GTK3 + 
 | `P` | Vorige zender |
 | `M` | Geluid aan/uit (mute) |
 | `Ctrl+F` | Focus op zoekveld |
-| `Ctrl+M` | Minimaliseer naar de taakbalk (ook met de `—`-knop rechtsboven) |
+| `Ctrl+M` | Minimaliseer naar het systeemvak / tray (ook met de `—`-knop rechtsboven) |
 | `Esc` | Zoekveld leegmaken |
 | `Ctrl+Q` | Afsluiten |
+
+## Minimaliseren naar het systeemvak (tray)
+
+- Klik op de **`—`-knop rechtsboven** (of druk op **`Ctrl+M`**): het venster verdwijnt van de taakbalk, maar **de radio blijft gewoon spelen**.
+- Het radio-icoon verschijnt in het **systeemvak / systeem tray** (rechtsboven/rechtsonder je bureaublad, afhankelijk van je desktop).
+- Klik op het **tray-icoon** (of kies in het menu van dat icoon **“Venster tonen”**) om het venster weer terug te halen.
+- In het tray-menu kun je ook direct **Afspelen/pauzeren**, **Stop** of **Afsluiten** kiezen.
+- Als je desktop omgeving geen AppIndicator ondersteunt, valt de knop automatisch terug op normaal minimaliseren naar de taakbalk.
 
 ## Zoeken op land
 
@@ -63,7 +71,7 @@ Opties:
 
 ```bash
 python3 radiospeler.py --install-desktop   # desktop-launcher installeren
-python3 radiospeler.py --minimized         # geminimaliseerd starten (handig met tray)
+python3 radiospeler.py --minimized         # direct starten in het systeemvak (zonder venster te tonen)
 ```
 
 ## Configuratie
